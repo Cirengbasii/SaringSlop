@@ -1,6 +1,8 @@
 <div align="center">
   
-
+<img src="./public/logo.svg" alt="SaringSlop Logo" width="88" height="88" />
+      <h1>SaringSlop</h1>
+      
   <br /><br />
 
   <p>
