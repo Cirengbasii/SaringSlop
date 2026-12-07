@@ -1,59 +1,123 @@
 <div align="center">
-  <img src="./public/logo.svg" alt="SaringSlop Logo" width="64" height="64" />
-  <h1>SaringSlop</h1>
-  <p>Stop feeding vague prompts to your coding agent.</p>
+  <img src="./public/docs/hero-banner.svg" alt="SaringSlop Local-First AI Context Studio" width="100%" />
+
+  <br /><br />
+
+  <p>
+    <img src="https://img.shields.io/badge/Local--First-127.0.0.1%3A3000-0F766E?style=for-the-badge&logo=gnubash&logoColor=white" alt="Local First" />
+    <img src="https://img.shields.io/badge/9Router-localhost%3A20128-8B5CF6?style=for-the-badge" alt="9Router Support" />
+    <img src="https://img.shields.io/badge/Bilingual-ID%20%7C%20EN-D2F159?style=for-the-badge&labelColor=18191C" alt="Indonesian & English" />
+    <img src="https://img.shields.io/badge/License-MIT-18191C?style=for-the-badge" alt="MIT License" />
+  </p>
+
+  <h3>Local-First Self-Hosted Studio untuk Menyaring "AI Slop" Sebelum Mulai Ngoding</h3>
+  <p><em>Jalan 100% di komputermu sendiri (mirip OpenClaw, Hermes, &amp; 9Router) — tanpa login, tanpa upload kode ke cloud, ramah pemula, dan siap pakai dalam hitungan detik.</em></p>
 </div>
 
-**SaringSlop** is a context and architecture compiler for AI-assisted coding. Instead of letting Cursor, Claude Code, or Gemini guess your folder structure, hallucinate database models, or dump `// TODO` stubs everywhere, SaringSlop turns your project idea—or an existing GitHub repo—into a tight, ready-to-use set of instruction files.
+---
 
-It works 100% locally and deterministically out of the box (no API key needed), with an optional Bring-Your-Own-Key (BYOK) mode if you want Gemini or OpenRouter to flesh out extra edge cases.
+## Apa itu SaringSlop?
 
-## What it generates
+Kalau kamu sering pakai **Cursor, Claude Code, Antigravity, Windsurf, atau GitHub Copilot**, pasti pernah ngalamin hasil *vibe coding* yang ujung-ujungnya berantakan: warna neon pasaran, file bengkak ratusan baris, komentar yang belum selesai, atau AI ngarang struktur tabel sendiri.
 
-One click exports a `.zip` bundle containing:
+Biasanya biang keroknya sederhana: **instruksi awalnya masih rancu** (*"bikin web modern, keren, cepat, dan mudah digunakan"*).
 
-- `AGENTS.md` — Project overview, stack commands, folder tree, core entities, and forbidden patterns.
-- `CLAUDE.md` — Workflow checkpoints and verification rules tailored for Claude Code.
-- `GEMINI.md` — Workspace grounding and design-token rules for Gemini / Antigravity.
-- `.cursor/rules/architecture.mdc` — Frontmatter-ready Cursor rules (`description`, `globs`, `alwaysApply`).
-- `PROMPTS.md` — 4 sequential build prompts (Scaffold → Core Logic → UI → Audit) so your agent doesn't try to one-shot everything into a mess.
+**SaringSlop** adalah **Local-First Self-Hosted Web Studio** yang jalan di komputermu (`http://127.0.0.1:3000`). Tampilannya lewat browser, tapi mesinnya jalan langsung di laptop/PC kamu sehingga bisa:
 
-## Why bother?
+- Menangkap kata-kata rancu (Bahasa Indonesia & Inggris) lalu memperbaikinya jadi aturan jelas.
+- **Scan folder proyek langsung di harddisk kamu** (`D:\proyek-ku` atau `~/projects/app`) tanpa upload ke mana-mana.
+- **Menulis 8 file instruksi AI langsung ke folder proyekmu** dengan satu klik, atau ekspor jadi `.zip`.
+- Tersambung opsional ke **9Router lokal (`localhost:20128/v1`)**, **Ollama**, **Gemini**, **OpenRouter**, **Claude**, **OpenAI**, **Groq / DeepSeek**.
 
-Most "AI slop" happens before a single line of code is written. When a prompt says *"build a modern, clean, fast dashboard"*, the coding agent has to guess what that means—and usually defaults to generic gradients, bloated components, and inconsistent types.
+<p align="center">
+  <img src="./public/docs/workflow-diagram.svg" alt="SaringSlop Workflow" width="100%" />
+</p>
 
-SaringSlop catches those vague buzzwords in real time, scores your context readiness, keeps an eye on your token budget (`AGENTS.md` bloat warning at >2,500 tokens), and gives you one-click fixes before you hand the spec over to an agent.
+---
 
-## Features
+## Fitur Utama
 
-- **4-Step Context Wizard** — Define your stack, UI taste, strict guardrails (e.g., `< 150` lines per file, no `any`, ban placeholders), and core data entities.
-- **GitHub Repo Auditor** — Paste any public `owner/repo` URL to inspect its directory tree and manifests (`package.json`, `pyproject.toml`, `requirements.txt`, `Cargo.toml`, `go.mod`) and generate tailored rules for an existing codebase.
-- **Live Slop Linter** — Flags ambiguous words (*modern*, *clean*, *fast*, *seamless*, etc.) and structural gaps, with one-click replacements.
-- **Token Estimator** — Keeps your instruction files lean so they don't eat up your agent's context window.
-- **Optional BYOK AI Enhance** — Plug in your own Gemini or OpenRouter key (stored only in your browser's `localStorage`) to expand edge cases and schema contracts.
-- **Local Drafts & Presets** — Save specs in `localStorage` or test immediately with built-in presets.
+| Fitur | Kegunaan untuk Pemula & Developer |
+| --- | --- |
+| **Switch Bahasa `ID` / `EN`** | Semua menu, label, aturan, dan panduan bisa diganti langsung antara Bahasa Indonesia santai dan English. |
+| **Sulap Ide Mentah *(Idea Polisher)*** | Bingung istilah teknis? Ketik ide pakai bahasa sehari-hari (misal: *"web kasir kedai kopi pake Next.js"*), otomatis diubah jadi spesifikasi rapi + rekomendasi tabel data. |
+| **8 Jenis Proyek Lengkap** | Mendukung **Web App**, **Web SaaS**, **Landing Page**, **Aplikasi HP (Mobile)**, **Tool Lokal / Self-Hosted**, **API / Backend**, **CLI / Script**, dan **Ekstensi Browser / Bot**. |
+| **Scan & Pasang ke Folder Lokal** | Baca struktur & manifest (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `composer.json`) langsung dari folder PC kamu, lalu pasang file hasilnya langsung ke folder tersebut. |
+| **Cek Repo GitHub Publik** | Tempel URL repo GitHub publik (`owner/repo`) untuk langsung membuatkan aturan koding sesuai kode yang sudah ada. |
+| **Pemeriksa Kata Rancu *(ID + EN)*** | Mendeteksi 28 kata ambigu (*modern, clean, fast, keren, bagus, canggih, simpel, mudah digunakan*, dll.) + tombol **Perbaiki** sekali klik. |
+| **8 File Instruksi AI Sekaligus** | Menghasilkan `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/architecture.mdc`, `.windsurfrules`, `.github/copilot-instructions.md`, `PROMPTS.md` (4 tahap), dan `TASKLIST.md`. |
+| **FAQ & Panduan Pemula di Dalam App** | Penjelasan fungsi tiap file dan langkah pakai langsung dari menu **FAQ & Panduan**. |
 
-## Running locally
+---
+
+## Koneksi 9Router & Multi-Provider AI
+
+Mesin utama SaringSlop bekerja **100% offline tanpa API key**. Kalau kamu ingin AI ikut memperkaya *edge cases* dan kontrak error, tinggal sambungkan ke proxy lokal atau provider favoritmu:
+
+<p align="center">
+  <img src="./public/docs/providers-strip.svg" alt="Supported Local and Cloud AI Providers" width="100%" />
+</p>
+
+### Cara Cepat Sambungkan ke 9Router Lokal
+1. Jalankan **9Router** di komputermu (default di `http://localhost:20128/v1`):
+   ```bash
+   npm install -g 9router
+   9router
+   ```
+2. Di SaringSlop, klik **Setup 9Router / AI** di pojok kiri bawah sidebar.
+3. Pilih **9Router (Local Gateway)** lalu klik **Tes Koneksi & Ambil Model** — daftar model/combo aktif di 9Router kamu otomatis muncul dan tinggal diklik!
+
+---
+
+## Cara Menjalankan di Lokal (Seperti OpenClaw / 9Router)
+
+Butuh **Node.js 18+**. Tidak butuh database, tidak butuh akun, tidak perlu `.env`.
 
 ```bash
+git clone https://github.com/Cirengbasii/SaringSlop.git
+cd SaringSlop
 npm install
-npm run dev
+npm run studio
 ```
 
-Open `http://localhost:3000`. No `.env` file or database setup required.
+Atau di **Windows**, cukup klik dua kali file [`start-local.bat`](./start-local.bat) — browser otomatis terbuka ke **`http://127.0.0.1:3000`**.
 
-### Useful scripts
+> **Tips:** Kalau mau pakai mode produksi lokal yang lebih ringan setelah clone, jalankan `npm run build` sekali, lalu selanjutnya `npm run studio` akan otomatis memakai hasil build lokal!
+
+### Perintah Tambahan
 
 ```bash
-npm run typecheck   # tsc --noEmit
-npm run lint        # next lint
-npm run build       # production build
+npm run dev         # Mode development lokal (127.0.0.1:3000)
+npm run studio      # Launcher lokal SaringSlop (CLI banner + localhost)
+npm run typecheck   # Cek TypeScript strict
+npm run lint        # Cek ESLint
+npm run build       # Build produksi lokal
 ```
 
-## Deploy
+---
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fyour-username%2Fsaring-slop)
+## FAQ Singkat
 
-## License
+<details>
+<summary><strong>Ini web app cloud atau aplikasi lokal?</strong></summary>
+<br />
+Ini <strong>Local-First Self-Hosted Studio</strong> (konsep yang sama dengan OpenClaw, Hermes, atau 9Router). UI-nya dibuka di browser <code>127.0.0.1:3000</code>, tapi seluruh proses scan folder, kompilasi, dan penyimpanan draft berjalan lokal di komputermu.
+</details>
 
-[MIT](./LICENSE)
+<details>
+<summary><strong>Apakah wajib punya API key berbayar?</strong></summary>
+<br />
+Tidak! Semua fitur utama (Wizard 4 langkah, Sulap Ide Mentah, Pemeriksa Kata Rancu, Scan & Pasang Folder Lokal, Audit GitHub, dan ekspor <code>.zip</code>) jalan 100% gratis tanpa API key.
+</details>
+
+<details>
+<summary><strong>Setelah file dipasang ke folder proyek, langkah selanjutnya apa?</strong></summary>
+<br />
+Buka folder proyek kamu di Cursor, Claude Code, Windsurf, VS Code Copilot, atau Antigravity. IDE/Agent akan otomatis membaca file aturan (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>.cursor/rules/architecture.mdc</code>, dll.), lalu tinggal copy-paste <strong>Fase 1</strong> dari <code>PROMPTS.md</code> ke chat AI kamu.
+</details>
+
+---
+
+## Lisensi
+
+Open-source di bawah lisensi [MIT](./LICENSE). Bebas dipakai, dimodifikasi, dan dibagikan.

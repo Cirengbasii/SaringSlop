@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import type { CompiledKit } from '@/types/spec';
+import { COMPILED_FILE_KEYS } from '@/lib/compiler';
 import { slugify } from '@/lib/utils';
 
 export async function exportAgentKitZip(
@@ -9,8 +10,8 @@ export async function exportAgentKitZip(
 ): Promise<void> {
   const zip = new JSZip();
 
-  for (const [filePath, content] of Object.entries(kit)) {
-    zip.file(filePath, content);
+  for (const filePath of COMPILED_FILE_KEYS) {
+    zip.file(filePath, kit[filePath]);
   }
 
   const blob = await zip.generateAsync({

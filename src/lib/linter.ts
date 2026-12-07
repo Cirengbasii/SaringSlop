@@ -1,45 +1,22 @@
-import type {
-  ArchitectureRuleId,
-  GuardrailId,
-  LintCategory,
-  LintReport,
-  LintWarning,
-  ProjectSpec,
-} from '@/types/spec';
-
-interface BuzzwordRule {
-  id: string;
-  pattern: RegExp;
-  category: LintCategory;
-  message: string;
-  replacement: string;
-}
-
-const BUZZWORD_RULES: BuzzwordRule[] = [
-  { id: 'bw-nice-ui', pattern: /\bnice ui\b/i, category: 'ui-precision', message: 'Subjective visual phrasing invites generic template output.', replacement: 'token-disciplined layout with 1px zinc borders' },
-  { id: 'bw-user-friendly', pattern: /\buser-friendly\b/i, category: 'ui-precision', message: 'Vague usability claim lacks measurable interaction criteria.', replacement: 'keyboard-accessible (WCAG AA contrast >= 4.5:1)' },
-  { id: 'bw-cutting-edge', pattern: /\bcutting-edge\b/i, category: 'specificity', message: 'Marketing hype adds noise without constraining runtime versions.', replacement: 'pinned LTS runtime' },
-  { id: 'bw-next-gen', pattern: /\bnext-gen\b/i, category: 'specificity', message: 'Ambiguous label without concrete architectural capabilities.', replacement: 'strictly typed v2 architecture' },
-  { id: 'bw-ai-powered', pattern: /\bai-powered\b/i, category: 'specificity', message: 'Unspecified AI label risks hallucinated model calls or unbounded scope.', replacement: 'deterministic schema-validated inference' },
-  { id: 'bw-modern', pattern: /\bmodern\b/i, category: 'ui-precision', message: 'Agents interpret "modern" as bloated gradients and excess animations.', replacement: 'modular, high-contrast' },
-  { id: 'bw-clean', pattern: /\bclean\b/i, category: 'ui-precision', message: 'Undefined aesthetic adjective does not specify spacing or hierarchy.', replacement: '8px-grid structured' },
-  { id: 'bw-fast', pattern: /\bfast\b/i, category: 'specificity', message: 'Unbounded latency claim gives no performance budget.', replacement: 'sub-200ms p95 latency' },
-  { id: 'bw-beautiful', pattern: /\bbeautiful\b/i, category: 'ui-precision', message: 'Subjective visual praise causes inconsistent styling.', replacement: 'visually restrained with fixed typography scale' },
-  { id: 'bw-sleek', pattern: /\bsleek\b/i, category: 'ui-precision', message: 'Vague styling buzzword without layout rules.', replacement: 'compact, low-noise' },
-  { id: 'bw-seamless', pattern: /\bseamless\b/i, category: 'specificity', message: 'Hides edge cases like retries, auth state, and network errors.', replacement: 'deterministic with explicit error recovery' },
-  { id: 'bw-intuitive', pattern: /\bintuitive\b/i, category: 'ui-precision', message: 'Lacks concrete navigation or affordance requirements.', replacement: 'single-screen with explicit step labels' },
-  { id: 'bw-scalable', pattern: /\bscalable\b/i, category: 'specificity', message: 'Triggers premature microservices or over-engineered abstractions.', replacement: 'stateless horizontally replicable' },
-  { id: 'bw-robust', pattern: /\brobust\b/i, category: 'guardrails', message: 'Does not specify how validation or failure states are enforced.', replacement: 'schema-validated with typed error boundaries' },
-  { id: 'bw-smart', pattern: /\bsmart\b/i, category: 'specificity', message: 'Ambiguous automation term without explicit rules.', replacement: 'rule-driven' },
-  { id: 'bw-simple', pattern: /\bsimple\b/i, category: 'specificity', message: 'Can cause agents to omit validation or error handling.', replacement: 'focused single-purpose' },
-  { id: 'bw-easy', pattern: /\beasy\b/i, category: 'ui-precision', message: 'Subjective UX adjective without interaction targets.', replacement: 'two-click' },
-  { id: 'bw-stunning', pattern: /\bstunning\b/i, category: 'ui-precision', message: 'Encourages decorative UI slop over functional clarity.', replacement: 'editorial high-signal' },
-];
+import type { ArchitectureRuleId, GuardrailId, LintCategory, LintReport, LintWarning, Locale, ProjectSpec, ProjectType } from '@/types/spec';
+import { BUZZWORD_RULES } from '@/lib/buzzwords';
 
 const clamp = (value: number): number => Math.max(0, Math.min(100, Math.round(value)));
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export function lintSpec(spec: ProjectSpec): LintReport {
+const DEFAULT_STACK_BY_TYPE: Record<ProjectType, string[]> = {
+  'Web App': ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'SQLite / Turso'],
+  'Web SaaS': ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'PostgreSQL / Prisma'],
+  'Landing Page': ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
+  'Mobile App': ['Flutter / Expo', 'TypeScript', 'Supabase'],
+  'Desktop / Local Tool': ['Next.js', 'TypeScript', 'Tailwind CSS', 'SQLite / Turso'],
+  'API / Backend': ['Python / FastAPI', 'PostgreSQL / Prisma', 'Docker'],
+  'CLI / Script': ['TypeScript', 'Node.js'],
+  'Browser Extension / Bot': ['TypeScript', 'Node.js', 'Tailwind CSS'],
+};
+
+export function lintSpec(spec: ProjectSpec, locale: Locale = 'en'): LintReport {
+  const isId = locale === 'id';
   const warnings: LintWarning[] = [];
   const combined = `${spec.projectName} ${spec.coreProblem}`;
   const penalty: Record<LintCategory, number> = { specificity: 0, guardrails: 0, 'ui-precision': 0 };
@@ -47,45 +24,56 @@ export function lintSpec(spec: ProjectSpec): LintReport {
   for (const rule of BUZZWORD_RULES) {
     const match = combined.match(rule.pattern);
     if (!match) continue;
+    const replacement = isId ? rule.replacementId : rule.replacementEn;
     warnings.push({
       id: rule.id,
       term: match[0],
       category: rule.category,
-      message: rule.message,
-      suggestion: `Replace "${match[0]}" with "${rule.replacement}".`,
-      autoReplace: { target: match[0], replacement: rule.replacement },
+      message: isId ? rule.messageId : rule.messageEn,
+      suggestion: isId ? `Ganti "${match[0]}" menjadi "${replacement}".` : `Replace "${match[0]}" with "${replacement}".`,
+      autoReplace: { target: match[0], replacement },
     });
     penalty[rule.category] += rule.category === 'specificity' ? 10 : 12;
   }
 
-  const addGap = (id: string, term: string, category: LintCategory, cost: number, message: string, suggestion: string) => {
+  const addGap = (id: string, term: string, category: LintCategory, cost: number, msgId: string, msgEn: string, sugId: string, sugEn: string) => {
     penalty[category] += cost;
-    warnings.push({ id, term, category, message, suggestion });
+    warnings.push({ id, term, category, message: isId ? msgId : msgEn, suggestion: isId ? sugId : sugEn });
   };
 
   if (spec.coreProblem.trim().length < 35) {
-    addGap('short-problem', 'Core Problem (<35 chars)', 'specificity', 25,
+    addGap('short-problem', isId ? 'Deskripsi Singkat (<35 kar)' : 'Core Problem (<35 chars)', 'specificity', 25,
+      'Deskripsi proyek terlalu pendek sehingga AI mudah mengarang fitur sendiri.',
       'Problem statement is too brief to bound inputs, outputs, and acceptance criteria.',
+      'Sebutkan pengguna target, data input/output utama, dan batas ukuran yang jelas.',
       'State the target user, deterministic input/output contract, and measurable constraint.');
   }
   if (spec.techStack.length === 0) {
-    addGap('missing-stack', 'Empty Tech Stack', 'specificity', 25,
+    addGap('missing-stack', isId ? 'Tech Stack Kosong' : 'Empty Tech Stack', 'specificity', 25,
+      'Belum ada teknologi dipilih; AI bisa menginstal framework yang saling bentrok.',
       'No pinned tech stack lets agents hallucinate conflicting libraries.',
+      'Pilih minimal 2 teknologi utama (misal Next.js + TypeScript atau FastAPI).',
       'Select at least 2 core runtime and framework technologies.');
   }
   if (spec.entities.length < 2) {
-    addGap('missing-entities', `Domain Entities (${spec.entities.length}/2 min)`, 'specificity', 15,
+    addGap('missing-entities', isId ? `Entitas Data (${spec.entities.length}/2 min)` : `Domain Entities (${spec.entities.length}/2 min)`, 'specificity', 15,
+      'Nama data inti kurang dari 2 sehingga penamaan tabel & tipe rawan beda antar file.',
       'Fewer than 2 named entities leads to invented schema fields across files.',
+      'Tambahkan minimal 2–4 nama data utama (contoh: MenuItem, Order, DailyReport).',
       'Define at least 2-4 core domain models (e.g. Workspace, Task, AuditLog).');
   }
   if (spec.guardrails.length < 3) {
-    addGap('missing-guardrails', `Guardrails (${spec.guardrails.length}/3 min)`, 'guardrails', (3 - spec.guardrails.length) * 20,
+    addGap('missing-guardrails', isId ? `Pagar Anti-Slop (${spec.guardrails.length}/3 min)` : `Guardrails (${spec.guardrails.length}/3 min)`, 'guardrails', (3 - spec.guardrails.length) * 20,
+      'Aturan pagar anti-slop terlalu sedikit; AI masih bisa meninggalkan kode setengah jadi.',
       'Insufficient anti-slop guardrails leave placeholders and unchecked casts unblocked.',
+      'Aktifkan minimal 3 pagar seperti larangan kode dummy dan kunci daftar library.',
       'Enable at least 3 guardrails including placeholder bans and strict typing.');
   }
   if (spec.architectureRules.length < 2) {
-    addGap('missing-arch-rules', `Architecture Rules (${spec.architectureRules.length}/2 min)`, 'ui-precision', (2 - spec.architectureRules.length) * 20,
+    addGap('missing-arch-rules', isId ? `Aturan Kode (${spec.architectureRules.length}/2 min)` : `Architecture Rules (${spec.architectureRules.length}/2 min)`, 'ui-precision', (2 - spec.architectureRules.length) * 20,
+      'Aturan arsitektur masih kurang sehingga AI mudah membuat satu file raksasa.',
       'Too few architecture rules allow monolithic files and inconsistent UI structure.',
+      'Aktifkan batas ukuran file (<150 baris) dan kontrak tipe data ketat.',
       'Enable modular file limits (<150 LOC) and strict type contracts.');
   }
 
@@ -100,9 +88,7 @@ export function applyWarningFix(spec: ProjectSpec, warning: LintWarning): Projec
   if (warning.autoReplace) {
     const regex = new RegExp(`\\b${escapeRegExp(warning.autoReplace.target)}\\b`, 'i');
     const nextProblem = spec.coreProblem.replace(regex, warning.autoReplace.replacement);
-    const nextName = nextProblem === spec.coreProblem
-      ? spec.projectName.replace(regex, warning.autoReplace.replacement)
-      : spec.projectName;
+    const nextName = nextProblem === spec.coreProblem ? spec.projectName.replace(regex, warning.autoReplace.replacement) : spec.projectName;
     return { ...spec, projectName: nextName, coreProblem: nextProblem };
   }
   if (warning.id === 'short-problem') {
@@ -111,13 +97,7 @@ export function applyWarningFix(spec: ProjectSpec, warning: LintWarning): Projec
     return { ...spec, coreProblem: base ? `${base.replace(/\.?$/, '.')} ${suffix}` : suffix };
   }
   if (warning.id === 'missing-stack') {
-    const byArchetype: Record<ProjectSpec['archetype'], string[]> = {
-      'Web SaaS': ['Next.js', 'React', 'TypeScript', 'Tailwind CSS'],
-      'CLI / DevTool': ['TypeScript', 'Node.js', 'Vitest / Jest'],
-      'API / Backend': ['Python / FastAPI', 'PostgreSQL / Prisma', 'Docker'],
-      'Mobile App': ['React', 'TypeScript', 'Supabase'],
-    };
-    return { ...spec, techStack: byArchetype[spec.archetype] };
+    return { ...spec, techStack: DEFAULT_STACK_BY_TYPE[spec.archetype] };
   }
   if (warning.id === 'missing-entities') {
     return { ...spec, entities: Array.from(new Set([...spec.entities, 'Workspace', 'RecordItem', 'AuditLog'])).slice(0, 4) };

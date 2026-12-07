@@ -1,4 +1,4 @@
-import type { AestheticPreset, ProjectSpec } from '@/types/spec';
+import type { AestheticPreset, ProjectSpec, ProjectType } from '@/types/spec';
 import { ARCH_RULE_OPTIONS, GUARDRAIL_OPTIONS } from '@/lib/presets';
 
 const AESTHETIC_GUIDE: Record<AestheticPreset, string> = {
@@ -8,33 +8,28 @@ const AESTHETIC_GUIDE: Record<AestheticPreset, string> = {
   'Clean Docs': 'Editorial hierarchy, generous line-height, semantic callouts, crisp code blocks, WCAG AA contrast (>= 4.5:1).',
 };
 
+const TREE_BY_TYPE: Record<ProjectType, string[]> = {
+  'Web App': ['├── src/app/        # Pages, routes & layouts', '├── src/components/ # Focused UI primitives (<150 LOC/file)', '├── src/lib/        # Deterministic business logic & storage', '└── src/types/      # Canonical shared domain interfaces'],
+  'Web SaaS': ['├── src/app/        # Tenant routes, auth & API handlers', '├── src/components/ # Modular UI panels & forms (<150 LOC)', '├── src/lib/        # Billing, domain engine & DB clients', '└── src/types/      # Strict entity & API schemas'],
+  'Landing Page': ['├── src/app/        # SEO metadata, sections & entry layout', '├── src/components/ # Reusable hero, pricing & CTA blocks', '├── src/content/    # Structured copy & FAQ data', '└── src/styles/     # Design tokens & typography scale'],
+  'Mobile App': ['├── src/screens/    # Navigation screens & view states', '├── src/components/ # Touch-friendly UI primitives', '├── src/services/   # Offline cache, sync & API adapters', '└── src/types/      # Shared models & form validators'],
+  'Desktop / Local Tool': ['├── src/app/        # Localhost workspace UI & commands', '├── src/lib/        # Local filesystem/SQLite storage engine', '├── src/components/ # Focused keyboard-first panels', '└── data/           # Local-only user vault & backups'],
+  'API / Backend': ['├── app/api/        # Route handlers & request schemas', '├── app/services/   # Pure business logic (<150 LOC/file)', '├── app/models/     # Domain entities & ORM contracts', '└── tests/          # Deterministic unit & API tests'],
+  'CLI / Script': ['├── src/cli/        # Argument parsing & exit codes', '├── src/core/       # Pure domain engine & formatters', '├── src/types/      # Strict config & output contracts', '└── tests/          # Fixture & snapshot CLI tests'],
+  'Browser Extension / Bot': ['├── src/background/ # Event/webhook listeners & workers', '├── src/handlers/   # Command routers & rate-limit guards', '├── src/ui/         # Popup/options panel or message templates', '└── src/types/      # Manifest & message payload contracts'],
+};
+
 function resolveCommands(spec: ProjectSpec): string[] {
   const stack = spec.techStack.join(' ').toLowerCase();
   const pm = spec.repoSource?.packageManager || 'npm';
   const runner = spec.repoSource?.testRunner;
-  const cmds: string[] = [];
 
-  if (stack.includes('python') || stack.includes('fastapi')) {
-    cmds.push('Install: `uv sync` (or `pip install -r requirements.txt`)');
-    cmds.push('Run: `uvicorn app.main:app --reload`');
-    cmds.push(`Test: \`${runner || 'pytest -q'}\``);
-    cmds.push('Typecheck/Lint: `ruff check . && mypy app`');
-  } else if (stack.includes('rust')) {
-    cmds.push('Build: `cargo build`');
-    cmds.push(`Test: \`${runner || 'cargo test'}\``);
-    cmds.push('Lint: `cargo clippy -- -D warnings && cargo fmt --check`');
-  } else if (stack.includes('go')) {
-    cmds.push('Build: `go build ./...`');
-    cmds.push(`Test: \`${runner || 'go test ./...'}\``);
-    cmds.push('Vet: `go vet ./...`');
-  } else {
-    cmds.push(`Install: \`${pm} install\``);
-    cmds.push(`Dev: \`${pm} run dev\``);
-    cmds.push(`Build: \`${pm} run build\``);
-    cmds.push(`Typecheck: \`${pm} run typecheck\` (or \`npx tsc --noEmit\`)`);
-    cmds.push(`Test: \`${runner || `${pm} test`}\``);
-  }
-  return cmds;
+  if (stack.includes('python') || stack.includes('fastapi')) return ['Install: `uv sync` (or `pip install -r requirements.txt`)', 'Run: `uvicorn app.main:app --reload`', `Test: \`${runner || 'pytest -q'}\``, 'Typecheck/Lint: `ruff check . && mypy app`'];
+  if (stack.includes('laravel') || stack.includes('php')) return ['Install: `composer install`', 'Run: `php artisan serve`', `Test: \`${runner || 'php artisan test'}\``, 'Static Analysis: `vendor/bin/phpstan analyse`'];
+  if (stack.includes('flutter')) return ['Install: `flutter pub get`', 'Run: `flutter run`', `Test: \`${runner || 'flutter test'}\``, 'Analyze: `flutter analyze`'];
+  if (stack.includes('rust')) return ['Build: `cargo build`', `Test: \`${runner || 'cargo test'}\``, 'Lint: `cargo clippy -- -D warnings && cargo fmt --check`'];
+  if (stack.includes('go')) return ['Build: `go build ./...`', `Test: \`${runner || 'go test ./...'}\``, 'Vet: `go vet ./...`'];
+  return [`Install: \`${pm} install\``, `Dev: \`${pm} run dev\``, `Build: \`${pm} run build\``, `Typecheck: \`${pm} run typecheck\` (or \`npx tsc --noEmit\`)`, `Test: \`${runner || `${pm} test`}\``];
 }
 
 function buildDirectoryTree(spec: ProjectSpec): string {
@@ -42,21 +37,21 @@ function buildDirectoryTree(spec: ProjectSpec): string {
     return spec.directoryHints.map((dir) => `├── ${dir.replace(/\/+$/, '')}/`).join('\n');
   }
   const stack = spec.techStack.join(' ').toLowerCase();
-  if (stack.includes('python') || stack.includes('fastapi')) {
-    return ['├── app/api/        # Route handlers & request schemas', '├── app/services/   # Pure business logic (<150 LOC/file)', '├── app/models/     # Domain entities & ORM contracts', '└── tests/          # Deterministic unit & API tests'].join('\n');
-  }
-  if (stack.includes('rust')) {
-    return ['├── src/cli/        # Argument parsing & exit codes', '├── src/core/       # Domain engine & rules', '├── src/models/     # Strict structs & serializers', '└── tests/          # Integration & fixture tests'].join('\n');
-  }
-  return ['├── src/app/        # Route entries & layouts', '├── src/components/ # Focused UI primitives (<150 LOC/file)', '├── src/lib/        # Deterministic business logic & IO', '└── src/types/      # Canonical shared domain interfaces'].join('\n');
+  if (stack.includes('python') || stack.includes('fastapi')) return TREE_BY_TYPE['API / Backend'].join('\n');
+  if (stack.includes('rust')) return TREE_BY_TYPE['CLI / Script'].join('\n');
+  return TREE_BY_TYPE[spec.archetype].join('\n');
 }
 
 function resolveCursorGlobs(spec: ProjectSpec): string {
   const stack = spec.techStack.join(' ').toLowerCase();
   const globs: string[] = [];
   if (stack.includes('python') || stack.includes('fastapi')) globs.push('**/*.py');
+  if (stack.includes('laravel') || stack.includes('php')) globs.push('**/*.php');
+  if (stack.includes('flutter')) globs.push('**/*.dart');
   if (stack.includes('rust')) globs.push('**/*.rs');
   if (stack.includes('go')) globs.push('**/*.go');
+  if (stack.includes('vue')) globs.push('**/*.vue');
+  if (stack.includes('svelte')) globs.push('**/*.svelte');
   if (globs.length === 0 || stack.includes('type') || stack.includes('next') || stack.includes('react') || stack.includes('node')) {
     globs.push('**/*.ts', '**/*.tsx');
   }
@@ -76,7 +71,7 @@ export function buildAgentsMd(spec: ProjectSpec): string {
   return `# AGENTS.md — ${name}
 
 ## 1. Project Overview
-- **Archetype**: ${spec.archetype}
+- **Project Type**: ${spec.archetype}
 - **Aesthetic System**: ${spec.aesthetic}${repoLine}
 - **Core Objective**: ${spec.coreProblem.trim() || 'Define measurable inputs, outputs, and constraints before writing code.'}
 

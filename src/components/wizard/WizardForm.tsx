@@ -2,10 +2,12 @@
 
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { getCopy } from '@/lib/i18n';
 import { WizardSteps } from '@/components/wizard/WizardSteps';
-import type { LintReport, ProjectSpec } from '@/types/spec';
+import type { LintReport, Locale, ProjectSpec } from '@/types/spec';
 
 interface WizardFormProps {
+  locale: Locale;
   step: 1 | 2 | 3 | 4;
   onStepChange: (step: 1 | 2 | 3 | 4) => void;
   spec: ProjectSpec;
@@ -13,24 +15,27 @@ interface WizardFormProps {
   lintReport: LintReport;
 }
 
-const STEP_LABELS: Array<{ num: 1 | 2 | 3 | 4; label: string }> = [
-  { num: 1, label: 'Identity' },
-  { num: 2, label: 'Architecture' },
-  { num: 3, label: 'Guardrails' },
-  { num: 4, label: 'Domain' },
-];
-
 export function WizardForm({
+  locale,
   step,
   onStepChange,
   spec,
   onChange,
   lintReport,
 }: WizardFormProps) {
+  const copy = getCopy(locale);
+
+  const stepLabels: Array<{ num: 1 | 2 | 3 | 4; label: string }> = [
+    { num: 1, label: copy.wizard.steps[0] },
+    { num: 2, label: copy.wizard.steps[1] },
+    { num: 3, label: copy.wizard.steps[2] },
+    { num: 4, label: copy.wizard.steps[3] },
+  ];
+
   const metrics = [
-    { label: 'Specificity', value: lintReport.specificityScore, color: 'bg-[#C5B9F6]' },
-    { label: 'Guardrails', value: lintReport.guardrailScore, color: 'bg-[#18191C]' },
-    { label: 'UI Precision', value: lintReport.uiPrecisionScore, color: 'bg-[#D2F159]' },
+    { label: copy.wizard.specificity, value: lintReport.specificityScore, color: 'bg-[#C5B9F6]' },
+    { label: copy.wizard.guardrails, value: lintReport.guardrailScore, color: 'bg-[#7FE7D6]' },
+    { label: copy.wizard.uiPrecision, value: lintReport.uiPrecisionScore, color: 'bg-[#D2F159]' },
   ];
 
   return (
@@ -39,21 +44,21 @@ export function WizardForm({
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
           <div>
             <h2 className="font-display text-lg font-bold text-[#141518]">
-              Context Compiler Wizard
+              {copy.wizard.title}
             </h2>
             <p className="text-xs text-[#6E717A]">
-              Step {step} of 4 — Deterministic spec synthesis
+              {copy.wizard.stepOf} {step} / 4
             </p>
           </div>
-          <div className="flex items-center gap-1 bg-[#ECECEE] p-1 rounded-full">
-            {STEP_LABELS.map((item) => {
+          <div className="flex flex-wrap items-center gap-1 bg-[#ECECEE] p-1 rounded-full">
+            {stepLabels.map((item) => {
               const active = step === item.num;
               return (
                 <button
                   key={item.num}
                   type="button"
                   onClick={() => onStepChange(item.num)}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors flex items-center gap-1.5 ${
+                  className={`rounded-full px-2.5 py-1.5 text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                     active ? 'bg-[#18191C] text-white' : 'text-[#6E717A] hover:text-[#141518]'
                   }`}
                 >
@@ -71,7 +76,7 @@ export function WizardForm({
           </div>
         </div>
 
-        <WizardSteps step={step} spec={spec} onChange={onChange} />
+        <WizardSteps locale={locale} step={step} spec={spec} onChange={onChange} />
 
         <div className="flex items-center justify-between pt-5 mt-5 border-t border-black/[0.05]">
           <button
@@ -81,7 +86,7 @@ export function WizardForm({
             className="inline-flex items-center gap-1 rounded-full bg-[#ECECEE] hover:bg-black/10 disabled:opacity-40 text-[#141518] px-4 py-2 text-xs font-semibold transition-colors"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
-            Previous
+            {copy.wizard.prev}
           </button>
           <button
             type="button"
@@ -89,7 +94,7 @@ export function WizardForm({
             onClick={() => onStepChange((step + 1) as 1 | 2 | 3 | 4)}
             className="inline-flex items-center gap-1 rounded-full bg-[#18191C] hover:bg-[#25272C] disabled:opacity-40 text-white px-4 py-2 text-xs font-semibold transition-colors"
           >
-            Next Step
+            {copy.wizard.next}
             <ChevronRight className="w-3.5 h-3.5 text-[#D2F159]" />
           </button>
         </div>
@@ -97,15 +102,15 @@ export function WizardForm({
 
       <div className="mt-6 pt-5 border-t border-black/[0.05]">
         <div className="flex items-center justify-between mb-3">
-          <span className="text-xs font-semibold text-[#141518]">Spec Signal Breakdown</span>
+          <span className="text-xs font-semibold text-[#141518]">{copy.wizard.signalTitle}</span>
           <span className="text-xs font-mono font-semibold text-[#6E717A] tabular-nums">
-            {lintReport.overallScore}/100 Ready
+            {lintReport.overallScore}/100 {copy.wizard.readyLabel}
           </span>
         </div>
         <div className="space-y-2.5">
           {metrics.map((metric) => (
-            <div key={metric.label} className="grid grid-cols-[96px_1fr_40px] items-center gap-3">
-              <span className="text-xs font-medium text-[#6E717A]">{metric.label}</span>
+            <div key={metric.label} className="grid grid-cols-[88px_1fr_40px] items-center gap-3">
+              <span className="text-xs font-medium text-[#6E717A] truncate">{metric.label}</span>
               <div className="h-3 rounded-full bg-[#ECECEE] overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${metric.color}`}

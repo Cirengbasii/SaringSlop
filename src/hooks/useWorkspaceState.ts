@@ -2,39 +2,24 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { compileSpec } from '@/lib/compiler';
-import { auditResultToSpec } from '@/lib/githubParser';
+import { auditResultToSpec, localScanToSpec } from '@/lib/githubParser';
 import { applyWarningFix, lintSpec } from '@/lib/linter';
 import { DEFAULT_SPEC } from '@/lib/presets';
+import { createDefaultBYOK, isProviderReady } from '@/lib/providers';
 import {
-  deleteDraftItem,
-  loadActiveSpec,
-  loadBYOKSettings,
-  loadSavedDrafts,
-  saveActiveSpec,
-  saveBYOKSettings,
-  saveDraftItem,
+  deleteDraftItem, loadActiveSpec, loadBYOKSettings, loadLocalFolder, loadLocale,
+  loadSavedDrafts, saveActiveSpec, saveBYOKSettings, saveDraftItem, saveLocalFolder, saveLocale,
 } from '@/lib/storage';
 import { estimateTokens, estimateTotalKitTokens } from '@/lib/tokens';
 import { exportAgentKitZip } from '@/lib/zipExporter';
 import type {
-  BYOKSettings,
-  CompiledFileKey,
-  CompiledKit,
-  GitHubAuditResult,
-  LintWarning,
-  PresetTemplate,
-  ProjectSpec,
-  SavedDraft,
-  WorkspaceView,
+  BYOKSettings, CompiledFileKey, CompiledKit, GitHubAuditResult, LintWarning,
+  Locale, LocalScanResult, PresetTemplate, ProjectSpec, SavedDraft, WorkspaceView,
 } from '@/types/spec';
 
-const INITIAL_BYOK: BYOKSettings = {
-  provider: 'gemini',
-  apiKey: '',
-  model: 'gemini-2.5-flash',
-};
-
 export function useWorkspaceState() {
+  const [locale, setLocaleState] = useState<Locale>('id');
+  const [localFolderPath, setLocalFolderState] = useState('');
   const [spec, setSpec] = useState<ProjectSpec>(DEFAULT_SPEC);
   const [hydrated, setHydrated] = useState(false);
   const [activeView, setActiveView] = useState<WorkspaceView>('builder');
@@ -43,7 +28,7 @@ export function useWorkspaceState() {
   const [overrides, setOverrides] = useState<Partial<CompiledKit>>({});
   const [isAiEnhanced, setIsAiEnhanced] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [byokSettings, setByokSettings] = useState<BYOKSettings>(INITIAL_BYOK);
+  const [byokSettings, setByokSettings] = useState<BYOKSettings>(() => createDefaultBYOK('9router'));
   const [drafts, setDrafts] = useState<SavedDraft[]>([]);
   const [isEnhancing, setIsEnhancing] = useState(false);
   const [enhanceError, setEnhanceError] = useState<string | null>(null);
@@ -51,6 +36,8 @@ export function useWorkspaceState() {
   const [draftsOpen, setDraftsOpen] = useState(false);
 
   useEffect(() => {
+    setLocaleState(loadLocale());
+    setLocalFolderState(loadLocalFolder());
     const savedSpec = loadActiveSpec();
     if (savedSpec) setSpec(savedSpec);
     setByokSettings(loadBYOKSettings());
@@ -63,13 +50,13 @@ export function useWorkspaceState() {
   }, [hydrated, spec]);
 
   const compiledBase = useMemo(() => compileSpec(spec), [spec]);
-  const kit = useMemo<CompiledKit>(
-    () => ({ ...compiledBase, ...overrides }),
-    [compiledBase, overrides],
-  );
-  const lintReport = useMemo(() => lintSpec(spec), [spec]);
+  const kit = useMemo<CompiledKit>(() => ({ ...compiledBase, ...overrides }), [compiledBase, overrides]);
+  const lintReport = useMemo(() => lintSpec(spec, locale), [spec, locale]);
   const agentsTokens = useMemo(() => estimateTokens(kit['AGENTS.md']), [kit]);
   const totalKitTokens = useMemo(() => estimateTotalKitTokens(kit), [kit]);
+
+  const setLocale = (next: Locale) => { setLocaleState(next); saveLocale(next); };
+  const setLocalFolderPath = (path: string) => { setLocalFolderState(path); saveLocalFolder(path); };
 
   const updateSpec = (next: ProjectSpec) => {
     setSpec(next);
@@ -89,12 +76,18 @@ export function useWorkspaceState() {
     setWizardStep(1);
   };
 
-  const handleFixWarning = (warning: LintWarning) => {
-    updateSpec(applyWarningFix(spec, warning));
+  const handleApplyLocalScan = (scan: LocalScanResult) => {
+    setLocalFolderPath(scan.folderPath);
+    updateSpec(localScanToSpec(scan, spec));
+    setActiveView('builder');
+    setWizardStep(1);
   };
 
+  const handleApplyPolishedSpec = (next: ProjectSpec) => updateSpec(next);
+  const handleFixWarning = (warning: LintWarning) => updateSpec(applyWarningFix(spec, warning));
+
   const handleEnhance = async () => {
-    if (!byokSettings.apiKey.trim()) {
+    if (!isProviderReady(byokSettings)) {
       setSettingsOpen(true);
       return;
     }
@@ -107,6 +100,7 @@ export function useWorkspaceState() {
         body: JSON.stringify({
           provider: byokSettings.provider,
           apiKey: byokSettings.apiKey,
+          baseUrl: byokSettings.baseUrl,
           model: byokSettings.model,
           spec,
           currentFiles: kit,
@@ -114,26 +108,27 @@ export function useWorkspaceState() {
       });
       const data: { files?: CompiledKit; error?: string } = await res.json();
       if (!res.ok || !data.files) {
-        setEnhanceError(data.error || 'AI enhancement failed. Check your API key or model.');
+        setEnhanceError(data.error || 'AI enhancement failed. Check your provider URL, model, or API key.');
       } else {
         setOverrides(data.files);
         setIsAiEnhanced(true);
       }
     } catch {
-      setEnhanceError('Network error while contacting the AI enhancement endpoint.');
+      setEnhanceError('Network error while contacting the local AI enhancement endpoint.');
     } finally {
       setIsEnhancing(false);
     }
   };
 
   return {
+    locale, setLocale, localFolderPath, setLocalFolderPath,
     spec, activeView, setActiveView, wizardStep, setWizardStep,
     activeFile, setActiveFile, overrides, isAiEnhanced, searchQuery, setSearchQuery,
     byokSettings, drafts, isEnhancing, enhanceError, settingsOpen, setSettingsOpen,
     draftsOpen, setDraftsOpen, kit, lintReport, agentsTokens, totalKitTokens,
-    updateSpec, handleApplyPreset, handleApplyAudit, handleFixWarning, handleEnhance,
-    handleEditFile: (file: CompiledFileKey, content: string) =>
-      setOverrides((prev) => ({ ...prev, [file]: content })),
+    updateSpec, handleApplyPreset, handleApplyAudit, handleApplyLocalScan,
+    handleApplyPolishedSpec, handleFixWarning, handleEnhance,
+    handleEditFile: (file: CompiledFileKey, content: string) => setOverrides((p) => ({ ...p, [file]: content })),
     handleResetOverrides: () => { setOverrides({}); setIsAiEnhanced(false); },
     handleSaveByok: (next: BYOKSettings) => { setByokSettings(next); saveBYOKSettings(next); },
     handleSaveDraft: (label: string) => setDrafts(saveDraftItem(label, spec)),

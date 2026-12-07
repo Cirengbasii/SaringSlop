@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 140" width="1200" height="140" fill="none">
+  <rect width="1200" height="140" rx="22" fill="#18191C" />
+  <text x="34" y="40" fill="#9CA0AB" font-family="system-ui, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">ZERO-KEY OFFLINE CORE + PLUG-AND-PLAY LOCAL &amp; CLOUD AI GATEWAYS</text>
+
+  <rect x="34" y="58" width="176" height="54" rx="16" fill="#D2F159" />
+  <text x="52" y="81" fill="#18191C" font-family="system-ui, sans-serif" font-size="14" font-weight="800">Offline Engine</text>
+  <text x="52" y="99" fill="#3F4220" font-family="ui-monospace, monospace" font-size="10.5">Zero API Key Needed</text>
+
+  <rect x="224" y="58" width="176" height="54" rx="16" fill="#EFEBFD" />
+  <text x="242" y="81" fill="#18191C" font-family="system-ui, sans-serif" font-size="14" font-weight="800">9Router Local</text>
+  <text x="242" y="99" fill="#4C1D95" font-family="ui-monospace, monospace" font-size="10.5">localhost:20128/v1</text>
+
+  <rect x="414" y="58" width="176" height="54" rx="16" fill="#E8FBF6" />
+  <text x="432" y="81" fill="#18191C" font-family="system-ui, sans-serif" font-size="14" font-weight="800">Ollama / LM Studio</text>
+  <text x="432" y="99" fill="#0F766E" font-family="ui-monospace, monospace" font-size="10.5">localhost:11434/v1</text>
+
+  <rect x="604" y="58" width="136" height="54" rx="16" fill="#25272C" stroke="#3F424A" />
+  <text x="672" y="81" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">Gemini</text>
+  <text x="672" y="99" text-anchor="middle" fill="#9CA0AB" font-family="ui-monospace, monospace" font-size="10">2.5 Flash / Pro</text>
+
+  <rect x="752" y="58" width="136" height="54" rx="16" fill="#25272C" stroke="#3F424A" />
+  <text x="820" y="81" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">OpenRouter</text>
+  <text x="820" y="99" text-anchor="middle" fill="#9CA0AB" font-family="ui-monospace, monospace" font-size="10">Multi-Model</text>
+
+  <rect x="900" y="58" width="128" height="54" rx="16" fill="#FFF1EB" />
+  <text x="964" y="81" text-anchor="middle" fill="#18191C" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800">Claude</text>
+  <text x="964" y="99" text-anchor="middle" fill="#9A3412" font-family="ui-monospace, monospace" font-size="10">Messages API</text>
+
+  <rect x="1040" y="58" width="128" height="54" rx="16" fill="#FEF9C3" />
+  <text x="1104" y="81" text-anchor="middle" fill="#18191C" font-family="system-ui, sans-serif" font-size="13.5" font-weight="800">OpenAI / Groq</text>
+  <text x="1104" y="99" text-anchor="middle" fill="#713F12" font-family="ui-monospace, monospace" font-size="10">+ Custom URL</text>
+</svg>
