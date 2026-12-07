@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./public/docs/hero-banner.svg" alt="SaringSlop Local-First AI Context Studio" width="100%" />
+  <img src="" alt="SaringSlop Local-First AI Context Studio" width="100%" />
 
   <br /><br />
 
