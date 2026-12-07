@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    background-color: #18191c;
+    color: #141518;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  ::selection {
+    background-color: #d2f159;
+    color: #18191c;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Sleek minimal scrollbars — Light Canvas */
+.scroll-light::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-light::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scroll-light::-webkit-scrollbar-thumb {
+  background: rgba(24, 25, 28, 0.16);
+  border-radius: 9999px;
+}
+
+.scroll-light::-webkit-scrollbar-thumb:hover {
+  background: rgba(24, 25, 28, 0.28);
+}
+
+/* Sleek minimal scrollbars — Charcoal Code Canvas */
+.scroll-dark::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scroll-dark::-webkit-scrollbar-track {
+  background: #18191c;
+}
+
+.scroll-dark::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+.scroll-dark::-webkit-scrollbar-thumb:hover {
+  background: rgba(210, 241, 89, 0.45);
+}
